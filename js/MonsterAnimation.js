@@ -1,5 +1,5 @@
 'use strict';
-// KAGEYAMA – MonsterAnimation: prozedurale Gangarten der Fusion (Vierbeiner-Diagonalgang auf Händen + Hinterläufen),
+// WALROSS WALD – MonsterAnimation: prozedurale Gangarten der Fusion (Vierbeiner-Diagonalgang auf Händen + Hinterläufen),
 // Überblendung zwischen idle / walk / run / search / scream / attack, Kopf-Tracking, Kiefer/Bauchmaul, Haare, Katze, Schwanz.
 (function () {
   const K = KG, T = K.T;

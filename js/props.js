@@ -1,5 +1,5 @@
 'use strict';
-// KAGEYAMA – Requisiten: statische Teile werden zu wenigen Draw-Calls zusammengefasst (Batch), Besonderes als eigene Meshes.
+// WALROSS WALD – Requisiten: statische Teile werden zu wenigen Draw-Calls zusammengefasst (Batch), Besonderes als eigene Meshes.
 (function () {
   const K = KG, T = K.T, M = K.M;
   const P = {};
@@ -107,16 +107,28 @@
     for (const s of [-1, 1]) for (let i = 0; i < n; i += 3) { const [px, pz] = F.pt(s * (w / 2 - 0.05), -i * 0.3 - 0.15); K.mesh(P.L.group, K.G.box, M.darkWood(), px, (up ? (i + 1) * 0.24 : -(i) * 0.24) + 0.45, pz, 0.05, 0.9, 0.05); }
     return F;
   };
-  // Sammelbares (ofuda, Schlüssel …): kleines Objekt mit Glimmen
-  P.pickup = (x, y, z, kind, item) => { const g = K.grp(P.L.group, x, y, z); let m;
-    if (kind === 'ofuda') { m = K.mesh(g, K.G.box, new T.MeshStandardMaterial({ map: K.tex('ofuda', 32, 96, (q, w, h) => { q.fillStyle = '#efe6cc'; q.fillRect(0, 0, w, h); q.fillStyle = '#b01010'; q.font = 'bold 20px serif'; q.textAlign = 'center'; ['護', '符', '封'].forEach((c, i) => q.fillText(c, w / 2, 26 + i * 26)); q.strokeStyle = '#b01010'; q.strokeRect(2, 2, w - 4, h - 4); }), roughness: 0.8, emissive: 0x3a2a10, emissiveIntensity: 0.6 }), 0, 0.02, 0, 0.08, 0.004, 0.24); }
-    else if (kind === 'key') { m = K.grp(g); K.mesh(m, new T.TorusGeometry(0.03, 0.008, 6, 14), M.brass(), -0.05, 0.01, 0, 1, 1, 1, Math.PI / 2, 0, 0); K.mesh(m, K.G.box, M.brass(), 0.03, 0.01, 0, 0.12, 0.012, 0.012); K.mesh(m, K.G.box, M.brass(), 0.08, 0.01, 0.012, 0.012, 0.012, 0.025); const tag = K.mesh(m, K.G.box, M.cloth(0xb02020), -0.1, 0.005, 0.03, 0.05, 0.005, 0.08); void tag; }
-    else if (kind === 'flash') { m = K.grp(g); K.mesh(m, K.G.cyl, M.black(), 0, 0.03, 0, 0.025, 0.2, 0.025, 0, 0, Math.PI / 2); K.mesh(m, K.G.cyl, M.metal(), 0.11, 0.03, 0, 0.035, 0.04, 0.035, 0, 0, Math.PI / 2); }
-    else if (kind === 'doc') { m = K.mesh(g, K.G.plane, new T.MeshStandardMaterial({ map: docTex(), roughness: 0.9, side: T.DoubleSide, emissive: 0x2a2010, emissiveIntensity: 0.4 }), 0, 0.006, 0, 0.21, 0.28, 1, -Math.PI / 2, 0, Math.random() * 0.6); }
-    else if (kind === 'battery') { m = K.grp(g); K.mesh(m, K.G.cyl, new T.MeshStandardMaterial({ color: 0x2a6a2a, metalness: 0.4, roughness: 0.4 }), 0, 0.025, 0, 0.022, 0.09, 0.022, 0, 0, Math.PI / 2); K.mesh(m, K.G.cyl, M.metal(), 0.05, 0.025, 0, 0.01, 0.01, 0.01, 0, 0, Math.PI / 2); }
-    else if (kind === 'matches') { m = K.mesh(g, K.G.box, new T.MeshStandardMaterial({ color: 0xb02020, roughness: 0.7 }), 0, 0.015, 0, 0.1, 0.03, 0.06); }
-    else if (kind === 'fuse') { m = K.grp(g); K.mesh(m, K.G.cyl, new T.MeshStandardMaterial({ color: 0xd8d0c0, roughness: 0.4 }), 0, 0.02, 0, 0.018, 0.08, 0.018, 0, 0, Math.PI / 2); for (const s of [-1, 1]) K.mesh(m, K.G.cyl, M.brass(), s * 0.045, 0.02, 0, 0.02, 0.012, 0.02, 0, 0, Math.PI / 2); }
-    else { m = K.mesh(g, new T.OctahedronGeometry(0.06, 0), new T.MeshStandardMaterial({ color: 0xd8b060, metalness: 0.6, roughness: 0.3, emissive: 0x2a1a00 }), 0, 0.07, 0); }
-    const glow = K.mesh(g, new T.SphereGeometry(0.22, 10, 8), new T.MeshBasicMaterial({ color: 0xffd8a0, transparent: true, opacity: 0.07, depthWrite: false }), 0, 0.05, 0);
-    const p = { g, m, glow, kind, item, x, y, z, taken: false }; g.traverse((o) => { if (o.isMesh && o !== glow) o.userData.inter = { kind: 'pick', p }; }); glow.userData.inter = { kind: 'pick', p }; P.L.inter.push(p); return p; };
+  // Sammelbares: echte kleine Modelle (kein Leuchten). Eine unsichtbare Trefferkugel macht sie leichter anvisierbar.
+  const lathe = (pts, mat, seg) => new T.Mesh(new T.LatheGeometry(pts.map(([x, y]) => new T.Vector2(x, y)), seg || 20), mat);
+  const bronze = () => K.mats.bronze || (K.mats.bronze = new T.MeshStandardMaterial({ color: 0x8a6a34, metalness: 0.8, roughness: 0.38 }));
+  const iron = () => K.mats.iron || (K.mats.iron = new T.MeshStandardMaterial({ color: 0x4a4a48, metalness: 0.7, roughness: 0.5 }));
+  const ofudaTex = () => K.tex('ofuda2', 64, 192, (q, w, h, r) => { q.fillStyle = '#e6dcc0'; q.fillRect(0, 0, w, h); K.noise(q, w, h, 500, 0.1, r); q.fillStyle = '#a8140e'; q.font = 'bold 30px serif'; q.textAlign = 'center'; ['護', '符', '封', '印'].forEach((c, i) => q.fillText(c, w / 2, 40 + i * 40)); q.strokeStyle = '#a8140e'; q.lineWidth = 2; q.strokeRect(5, 5, w - 10, h - 10); });
+  const MODELS = {
+    ofuda: (g) => { const m = K.mesh(g, K.G.box, new T.MeshStandardMaterial({ map: ofudaTex(), roughness: 0.95 }), 0, 0.004, 0, 0.08, 0.003, 0.24); m.rotation.y = Math.random() * 3; m.rotation.z = 0.04; },
+    key: (g) => { const k = K.grp(g, 0, 0.006, 0, Math.random() * 6); K.mesh(k, new T.TorusGeometry(0.024, 0.0065, 8, 18), iron(), -0.055, 0, 0, 1, 1, 1, Math.PI / 2, 0, 0); K.mesh(k, K.G.box, iron(), 0.01, 0, 0, 0.11, 0.009, 0.011); for (let i = 0; i < 3; i++) K.mesh(k, K.G.box, iron(), 0.035 + i * 0.022, 0, 0.012, 0.009, 0.009, 0.014 + (i % 2) * 0.008);
+      K.mesh(k, K.G.cyl, M.cloth(0xa01818), -0.1, 0, 0.015, 0.003, 0.06, 0.003, Math.PI / 2, 0, 0.8); K.mesh(k, K.G.box, M.lightWood(), -0.13, 0, 0.045, 0.035, 0.006, 0.075); },
+    flash: (g) => { const k = K.grp(g, 0, 0.026, 0, Math.random() * 6); K.mesh(k, K.G.cyl, M.black(), 0, 0, 0, 0.022, 0.2, 0.022, 0, 0, Math.PI / 2); K.mesh(k, new T.CylinderGeometry(0.034, 0.024, 0.05, 16), M.metal(), 0.12, 0, 0, 1, 1, 1, 0, 0, -Math.PI / 2); K.mesh(k, K.G.cyl, new T.MeshStandardMaterial({ color: 0xcfd6da, roughness: 0.1, metalness: 0.2 }), 0.146, 0, 0, 0.03, 0.004, 0.03, 0, 0, Math.PI / 2); K.mesh(k, K.G.box, M.cloth(0x8a1a1a), -0.02, 0.022, 0, 0.025, 0.008, 0.012); },
+    doc: (g) => { K.mesh(g, K.G.plane, new T.MeshStandardMaterial({ map: docTex(), roughness: 0.95, side: T.DoubleSide }), 0, 0.006, 0, 0.21, 0.28, 1, -Math.PI / 2, 0, Math.random() * 0.8 - 0.4); },
+    battery: (g) => { const k = K.grp(g, 0, 0.015, 0, Math.random() * 6); K.mesh(k, K.G.cyl, new T.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.4 }), 0, 0, 0, 0.0145, 0.04, 0.0145, 0, 0, Math.PI / 2); K.mesh(k, K.G.cyl, new T.MeshStandardMaterial({ color: 0xc89a3a, metalness: 0.7, roughness: 0.3 }), 0.024, 0, 0, 0.0146, 0.01, 0.0146, 0, 0, Math.PI / 2); K.mesh(k, K.G.cyl, M.metal(), 0.031, 0, 0, 0.005, 0.004, 0.005, 0, 0, Math.PI / 2); },
+    matches: (g) => { const k = K.grp(g, 0, 0, 0, Math.random() * 6); K.mesh(k, K.G.box, new T.MeshStandardMaterial({ color: 0x9a2a1a, roughness: 0.8 }), 0, 0.012, 0, 0.1, 0.024, 0.065); K.mesh(k, K.G.box, M.lightWood(), 0.04, 0.012, 0, 0.09, 0.02, 0.06); for (let i = 0; i < 3; i++) { K.mesh(k, K.G.box, M.lightWood(), 0.06, 0.024, -0.015 + i * 0.015, 0.06, 0.004, 0.004); K.mesh(k, K.G.box, M.cloth(0x7a1010), 0.092, 0.024, -0.015 + i * 0.015, 0.008, 0.007, 0.007); } },
+    fuse: (g) => { const k = K.grp(g, 0, 0.02, 0, Math.random() * 6); K.mesh(k, K.G.cyl, new T.MeshStandardMaterial({ color: 0xe8e2d4, roughness: 0.35 }), 0, 0, 0, 0.018, 0.07, 0.018, 0, 0, Math.PI / 2); for (const s of [-1, 1]) K.mesh(k, K.G.cyl, M.brass(), s * 0.04, 0, 0, 0.02, 0.014, 0.02, 0, 0, Math.PI / 2); },
+    bell: (g) => { const b = lathe([[0, 0.13], [0.02, 0.125], [0.035, 0.1], [0.045, 0.05], [0.06, 0.01], [0.062, 0], [0.05, 0.002], [0, 0.01]], bronze()); g.add(b); K.mesh(g, new T.TorusGeometry(0.015, 0.004, 6, 12), M.cloth(0xb01818), 0, 0.14, 0); K.mesh(g, K.G.cyl, M.cloth(0xb01818), 0.03, 0.08, 0, 0.004, 0.12, 0.004, 0, 0, 0.6); },
+    mirror: (g) => { K.mesh(g, K.G.box, M.darkWood(), 0, 0.015, 0, 0.12, 0.03, 0.06); K.mesh(g, K.G.cyl, bronze(), 0, 0.105, 0, 0.075, 0.012, 0.075, Math.PI / 2 - 0.15, 0, 0); K.mesh(g, K.G.cyl, new T.MeshStandardMaterial({ color: 0xb0a890, metalness: 1, roughness: 0.15 }), 0, 0.106, 0.007, 0.064, 0.002, 0.064, Math.PI / 2 - 0.15, 0, 0); },
+    rice: (g) => { const bowl = lathe([[0, 0], [0.04, 0], [0.042, 0.008], [0.07, 0.05], [0.075, 0.07], [0.07, 0.07], [0.064, 0.05], [0.036, 0.012], [0, 0.012]], new T.MeshStandardMaterial({ color: 0x1a0a08, roughness: 0.25, side: T.DoubleSide })); g.add(bowl); K.mesh(g, new T.SphereGeometry(0.066, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.9 }), 0, 0.045, 0, 1, 0.5, 1); },
+    incense: (g) => { const k = K.grp(g, 0, 0.008, 0, Math.random() * 6); for (let i = 0; i < 9; i++) K.mesh(k, K.G.cyl, new T.MeshStandardMaterial({ color: 0x5a4a2a, roughness: 0.9 }), -0.005 + (i % 3) * 0.005, (i / 3 | 0) * 0.005, 0, 0.0025, 0.22, 0.0025, 0, 0, Math.PI / 2); K.mesh(k, K.G.box, M.cloth(0xb01818), 0, 0.005, 0, 0.025, 0.02, 0.02); }
+  };
+  P.pickup = (x, y, z, kind, item) => { const g = K.grp(P.L.group, x, y, z);
+    const mk = MODELS[item] || MODELS[kind] || ((q) => K.mesh(q, K.G.box, M.midWood(), 0, 0.04, 0, 0.1, 0.08, 0.1)); mk(g);
+    g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    const hit = K.mesh(g, new T.SphereGeometry(0.2, 8, 6), new T.MeshBasicMaterial({ visible: false }), 0, 0.06, 0);
+    const p = { g, hit, kind, item, x, y, z, taken: false }; g.traverse((o) => { if (o.isMesh) o.userData.inter = { kind: 'pick', p }; }); P.L.inter.push(p); return p; };
 })();

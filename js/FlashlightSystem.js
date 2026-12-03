@@ -1,5 +1,5 @@
 'use strict';
-// KAGEYAMA – FlashlightSystem: Taschenlampe mit Akku, Flackern bei schwachem Akku, Handmodell, Schwanken beim Gehen.
+// WALROSS WALD – FlashlightSystem: Taschenlampe mit Akku, Flackern bei schwachem Akku, Handmodell, Schwanken beim Gehen.
 (function () {
   const K = KG, T = K.T;
   const F = { has: false, on: false, battery: 1, drain: 0.008, flickT: 0 };

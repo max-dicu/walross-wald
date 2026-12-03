@@ -1,5 +1,5 @@
 'use strict';
-// KAGEYAMA – InventorySystem: Gegenstände mit Anzahl, Dokumente zum Nachlesen, Anzeige (Tab), Hotbar.
+// WALROSS WALD – InventorySystem: Gegenstände mit Anzahl, Dokumente zum Nachlesen, Anzeige (Tab), Hotbar.
 (function () {
   const K = KG;
   const NAMES = {

@@ -1,5 +1,5 @@
 'use strict';
-// KAGEYAMA – PuzzleSystem: Sicherungskasten (2 Sicherungen + Hebelstellung), Steinlaternen in Rollbild-Reihenfolge, Rollbilder,
+// WALROSS WALD – PuzzleSystem: Sicherungskasten (2 Sicherungen + Hebelstellung), Steinlaternen in Rollbild-Reihenfolge, Rollbilder,
 // Brunnen (Spiegel), Schrein (4 Gaben → letzte Ziffer), Zahlenschloss am Kellertor. Zustände liegen in Game.flags (Speicherstand).
 (function () {
   const K = KG, T = K.T, M = K.M;

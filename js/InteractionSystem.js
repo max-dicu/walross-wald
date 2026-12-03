@@ -1,5 +1,5 @@
 'use strict';
-// KAGEYAMA – InteractionSystem: Raycast aus der Bildmitte, Wände verdecken, Filter nach Art, objektspezifische Aktionen + Hinweistexte.
+// WALROSS WALD – InteractionSystem: Raycast aus der Bildmitte, Wände verdecken, Filter nach Art, objektspezifische Aktionen + Hinweistexte.
 (function () {
   const K = KG, T = K.T;
   class InteractionSystem {

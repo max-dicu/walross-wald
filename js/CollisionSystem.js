@@ -1,5 +1,5 @@
 'use strict';
-// KAGEYAMA – CollisionSystem: Kreis-gegen-Kanten/Kisten-Kollision, Sichtlinie (DDA im Raster), Navigation (A* auf 1-m-Zellen).
+// WALROSS WALD – CollisionSystem: Kreis-gegen-Kanten/Kisten-Kollision, Sichtlinie (DDA im Raster), Navigation (A* auf 1-m-Zellen).
 (function () {
   const K = KG;
   class CollisionSystem {
@@ -81,7 +81,7 @@
       const heap = []; const push = (i, f) => { heap.push([f, i]); let c = heap.length - 1; while (c > 0) { const p = (c - 1) >> 1; if (heap[p][0] <= heap[c][0]) break; [heap[p], heap[c]] = [heap[c], heap[p]]; c = p; } };
       const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let c = 0; for (;;) { const l = c * 2 + 1, r = l + 1; let m = c; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === c) break; [heap[m], heap[c]] = [heap[c], heap[m]]; c = m; } } return top[1]; };
       g[start] = 0; push(start, 0); let found = false, it = 0;
-      while (heap.length && it++ < 9000) { const c = pop(); if (c === goal) { found = true; break; } if (closed[c]) continue; closed[c] = 1; const cx = c % W, cz = (c / W) | 0;
+      while (heap.length && it++ < 40000) { const c = pop(); if (c === goal) { found = true; break; } if (closed[c]) continue; closed[c] = 1; const cx = c % W, cz = (c / W) | 0;
         for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dz) continue; const nx = cx + dx, nz = cz + dz; if (!this.cellOk(nx, nz) && !(nx === gx && nz === gz)) continue; if (!this.stepOk(cx, cz, nx, nz)) continue; const ni = nz * W + nx; const ng = g[c] + (dx && dz ? 1.414 : 1); if (ng < g[ni]) { g[ni] = ng; came[ni] = c; push(ni, ng + Math.hypot(nx - gx, nz - gz)); } } }
       if (!found) return [];
       const cells = []; for (let c = goal; c !== -1 && c !== start; c = came[c]) cells.unshift(c);
@@ -90,6 +90,9 @@
     }
     nearestOk(x, z) { for (let r = 1; r < 6; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) if (this.cellOk(x + dx, z + dz)) return [x + dx, z + dz]; return null; }
     randomCell(filter) { for (let i = 0; i < 400; i++) { const x = Math.floor(Math.random() * this.W), z = Math.floor(Math.random() * this.D); if (this.cellOk(x, z) && (!filter || filter(x + 0.5, z + 0.5))) return { x: x + 0.5, z: z + 0.5 }; } return null; }
+    // Treppen: Bodenhöhe an (x, z) und Fortschritt auf der Rampe
+    stairAt(x, z) { const R = this.L && this.L.ramps; if (!R) return null; for (const r of R) { const [x0, z0, x1, z1] = r.rect; if (x < x0 || x > x1 || z < z0 || z > z1) continue; const d = (x - r.ex) * r.dx + (z - r.ez) * r.dz; const t = Math.max(0, Math.min(1, (d - 0.2) / r.run)); return { r, t, y: r.sign * r.rise * t }; } return null; }
+    groundAt(x, z) { const s = this.stairAt(x, z); return s ? s.y : 0; }
     roomAt(x, z) { const i = this.L.plan.at(Math.floor(x), Math.floor(z)); return i >= 0 ? this.L.plan.rooms[i] : null; }
   }
   K.Col = new CollisionSystem();

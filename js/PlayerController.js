@@ -1,5 +1,5 @@
 'use strict';
-// KAGEYAMA – PlayerController: Ego-Steuerung mit Gehen/Sprinten/Ducken, Ausdauer, Kopfwippen, Schritte je Boden, Geräusche fürs Monster, Verstecken.
+// WALROSS WALD – PlayerController: Ego-Steuerung mit Gehen/Sprinten/Ducken, Ausdauer, Kopfwippen, Schritte je Boden, Geräusche fürs Monster, Verstecken.
 (function () {
   const K = KG, T = K.T;
   class PlayerController {
@@ -11,7 +11,7 @@
       this.x = 0; this.z = 0; this.y = 0; this.vy = 0; this.yaw = 0; this.pitch = 0; this.r = 0.3;
       this.stamina = 1; this.exhausted = false; this.bobT = 0; this.stepD = 0; this.eye = 1.62; this.hidden = null; this.fovK = 0; this.lean = 0; this.moving = 0; this.sens = 1; this.restT = 0;
     }
-    place(x, z, yaw) { this.x = x; this.z = z; this.yaw = yaw || 0; this.pitch = 0; this.velocity.set(0, 0, 0); this.hidden = null; this.stamina = 1; }
+    place(x, z, yaw) { this.x = x; this.z = z; this.y = K.Col.groundAt ? K.Col.groundAt(x, z) : 0; this.yaw = yaw || 0; this.pitch = 0; this.velocity.set(0, 0, 0); this.hidden = null; this.stamina = 1; }
     update(dt, input) {
       if (this.hidden) { this.updateHidden(dt, input); return; }
       this.processRotation(input);
@@ -48,7 +48,7 @@
     }
     processGravity(dt) {
       // ebene Stockwerke; Schwerkraft hält den Spieler am Boden (Treppen sind Übergänge)
-      this.vy -= 18 * dt; this.y += this.vy * dt; if (this.y <= 0) { this.y = 0; this.vy = 0; }
+      const g = K.Col.groundAt(this.x, this.z); this.y += (g - this.y) * Math.min(1, dt * 16); this.vy = 0;
     }
     updateCollision() { const p = { x: this.x, z: this.z }; K.Col.collide(p, this.r); this.x = p.x; this.z = p.z; }
     updateCamera(dt) {
@@ -65,7 +65,7 @@
     unhide() { const h = this.hidden; if (!h) return; this.hidden = null; this.x = h.ox; this.z = h.oz; this.yaw = h.yaw + Math.PI; this.pitch = 0; this.velocity.set(0, 0, 0); this.updateCollision(); }
     updateHidden(dt, input) {
       const h = this.hidden; const s = 0.0018 * this.sens; this.hyaw = K.clamp(this.hyaw - input.lookX * s, -0.55, 0.55); this.hpitch = K.clamp(this.hpitch - input.lookY * s, -0.4, 0.3);
-      const c = this.camera; c.position.set(h.x, h.kind === 'spind' ? 1.55 : 1.35, h.z); c.rotation.set(this.hpitch, h.yaw + Math.PI + this.hyaw, 0, 'YXZ');
+      const c = this.camera; c.position.set(h.x, (h.kind === 'spind' ? 1.55 : 1.35) + (h.y || 0), h.z); c.rotation.set(this.hpitch, h.yaw + Math.PI + this.hyaw, 0, 'YXZ');
       this.stamina = Math.min(1, this.stamina + dt / 4); this.moving = 0; this.x = h.x; this.z = h.z;
     }
   }

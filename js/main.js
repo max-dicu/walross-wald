@@ -1,9 +1,9 @@
 'use strict';
-// KAGEYAMA – Hauptprogramm: Spielzustand, Ebenen laden/wechseln, Spielschleife, Eingabe, Tod/Respawn, Sieg, Menü-Hintergrund.
+// WALROSS WALD – Hauptprogramm: Spielzustand, Stockwerke laden/wechseln (Treppen), Spielschleife, Eingabe, Tod/Respawn, Sieg, Menü-Hintergrund.
 (function () {
   const K = KG, T = K.T;
   K.time = 0;
-  K.settings = Object.assign({ vol: 0.8, music: 0.6, sens: 1, fov: 72, quality: K.isTouch ? 'medium' : 'high', grain: true }, (() => { try { return JSON.parse(localStorage.getItem('kageyama-settings') || '{}'); } catch (e) { return {}; } })());
+  K.settings = Object.assign({ vol: 0.8, music: 0.6, sens: 1, fov: 72, quality: K.isTouch ? 'medium' : 'high', grain: true }, (() => { try { return JSON.parse(localStorage.getItem('walrosswald-settings') || localStorage.getItem('kageyama-settings') || '{}'); } catch (e) { return {}; } })());
   const G = { state: 'boot', level: 0, diff: 'normal', flags: {}, deaths: 0, playTime: 0, paused: null, need: { ofuda: 4, extra: 1, batt: 4 } };
   K.Game = G;
 
@@ -35,7 +35,7 @@
     K.Flash.drain = { leicht: 0.005, normal: 0.0075, schwer: 0.0095, albtraum: 0.012 }[diff] || 0.0075;
   };
   G.newGame = (diff) => {
-    K.Save.clear(); G.setup(diff, Math.floor(Math.random() * 1e9)); G.flags = {}; G.deaths = 0; G.playTime = 0;
+    K.Save.clear(); G.setup(diff, Math.floor(Math.random() * 1e9)); G.flags = {}; G.world = {}; G.follow = null; G.deaths = 0; G.playTime = 0;
     K.Inv.reset(); K.Flash.has = false; K.Flash.on = false; K.Flash.battery = 1;
     G.loadLevel(0, null);
   };
@@ -48,33 +48,33 @@
     G.L.group.traverse((o) => { if (o.geometry && !sharedGeo.has(o.geometry)) o.geometry.dispose(); });
     G.L = null; K.Horror.reset(null); K.Puzzle.reset();
   };
-  G.loadLevel = (n, snap) => {
-    G.unload(); G.level = n; G.paused = null;
-    if (snap) { G.flags = JSON.parse(JSON.stringify(snap.flags || {})); K.Inv.load(snap.inv || {}, G.docs); K.Flash.has = !!(snap.flash && snap.flash.has); K.Flash.battery = snap.flash ? snap.flash.battery : 1; K.Flash.on = K.Flash.has; }
+  G.loadLevel = (n, snap, opt) => {
+    opt = opt || {}; G.unload(); G.level = n; G.paused = null;
+    if (snap) { G.world = JSON.parse(JSON.stringify(snap.world || {})); G.flags = JSON.parse(JSON.stringify(snap.flags || {})); K.Inv.load(snap.inv || {}, G.docs); K.Flash.has = !!(snap.flash && snap.flash.has); K.Flash.battery = snap.flash ? snap.flash.battery : 1; K.Flash.on = K.Flash.has; }
     K.Light.power = true; K.Light.blackout = 0;
     const L = K.Levels.build(n, G); G.L = L;
-    if (snap) K.Save.restore(snap, L);
+    if (G.world[n]) K.Save.restore(G.world[n], L); else if (snap && !snap.world) K.Save.restore(snap, L);
+    G.flags['visited' + n] = 1;
     if (G.flags.power) for (const d of K.Doors.list) if (d.lock === 'power') { d.locked = false; d.lock = null; if (d.lockMesh) { d.lockMesh.visible = false; d.lockMesh2.visible = false; } }
     if (n === 0 && G.flags.blackout && !G.flags.power) K.Light.power = false;
     K.Light.setLevel(L, L.opt.moon); G.inter.setLevel(L); K.Horror.reset(L);
-    const st = snap && snap.cp ? snap.cp : L.start; G.player.place(st.x, st.z, st.yaw); G.player.isCrouching = false;
+    const arr = opt.arrive && L.stairs.find((q) => q.id === opt.arrive), start = arr ? arr.arrive : L.start;
+    const st = snap && snap.cp ? snap.cp : start; G.player.place(st.x, st.z, st.yaw); G.player.isCrouching = false;
     G.brain.enraged = !!G.flags.offered; G.brain.spawn(L.monsterStart.x, L.monsterStart.z, false);
-    G.monsterT = n === 0 && !G.flags.blackout ? 150 : K.DIFF[G.diff].grace * (snap ? 0.5 : 1);
+    G.monsterT = n === 0 && !G.flags.blackout ? 150 : K.DIFF[G.diff].grace * (snap ? 0.5 : arr ? 0.7 : 1);
+    G.follow = opt.chase && arr ? { x: arr.inner.x, z: arr.inner.z, t: 4.5 } : null;
     K.Snd.ambient(true, L.opt.amb);
     G.state = 'play'; G.dieT = 0; K.pressed = {};
-    K.UI.hideAll(); K.UI.card(K.Levels.names[n], 'Ebene ' + (n + 1) + ' / 3 · ' + K.DIFF[G.diff].n);
-    if (!snap || snap.level !== n) G.checkpoint(false, L.start);
+    K.UI.hideAll(); if (!opt.quiet) K.UI.card(K.Levels.names[n], 'Stockwerk ' + (n + 1) + ' / 3 · ' + K.DIFF[G.diff].n);
+    if (!snap || snap.level !== n) G.checkpoint(false, start);
     K.UI.fade(false);
   };
-  G.nextLevel = () => {
+  G.changeFloor = (e) => {
     if (G.state !== 'play' || G.trans) return; G.trans = true; K.UI.fade(true); K.Snd.creak({ x: G.player.x, y: 1, z: G.player.z });
-    setTimeout(() => {
-      G.trans = false;
-      if (G.level >= 2) { G.win(); return; }
-      for (const k of Object.keys(K.Inv.items)) if (k !== 'flash') delete K.Inv.items[k];
-      K.Inv.render(); G.flags = {}; G.loadLevel(G.level + 1, null);
-    }, 1300);
+    const chase = G.brain.active && G.brain.state === 'chase';
+    setTimeout(() => { G.trans = false; if (G.state !== 'play') return; G.world[G.level] = K.Save.floor(G.L); const first = !G.flags['visited' + e.to]; G.loadLevel(e.to, null, { arrive: e.toId, chase, quiet: !first }); if (chase) K.UI.toast('Hinter dir auf der Treppe: peta … peta … peta …', 3.5); }, 900);
   };
+  G.escape = () => { if (G.state !== 'play' || G.trans) return; G.trans = true; K.UI.fade(true); setTimeout(() => { G.trans = false; G.win(); }, 1300); };
   G.checkpoint = (msg, cp) => { if (!G.L) return; const s = K.Save.snapshot(G, cp); K.Save.write(s); if (msg !== false) K.UI.toast('💾 Checkpoint gespeichert', 2.2); };
 
   // ---------- Ereignisse ----------
@@ -155,8 +155,8 @@
   G.win = () => { G.state = 'won'; K.unlock(); K.Snd.chase = 0; K.Snd.ambient(false); K.Snd.good(); K.Save.clear(); K.UI.fade(false); K.UI.win({ diff: K.DIFF[G.diff].n, time: G.playTime, deaths: G.deaths }); };
   G.toMenu = () => { if (G.state === 'play' && G.L) G.checkpoint(false); K.unlock(); K.Snd.chase = 0; K.Snd.ambient(false); K.Light.fx.dark = 0; G.menuScene(); };
   G.menuScene = () => {
-    G.unload(); G.setup('normal', 4242); G.flags = {}; G.state = 'menu'; G.paused = null;
-    const L = K.Levels.build(0, G); G.L = L; K.Light.power = true; K.Light.setLevel(L, true); G.brain.spawn(30, 21, false); G.monster.visible = false;
+    G.unload(); G.setup('normal', 4242); G.flags = {}; G.world = {}; G.follow = null; G.state = 'menu'; G.paused = null;
+    const L = K.Levels.build(0, G); G.L = L; K.Light.power = true; K.Light.setLevel(L, true); G.brain.spawn(20, 23, false); G.monster.visible = false;
     K.Flash.on = false; G.menuT = 0; K.UI.title();
   };
 
@@ -181,7 +181,8 @@
     G.inter.update();
     if (K.consume('KeyE') || K.consume('Mouse0') || K.consume('Space')) { if (P.hidden) G.toggleHide(); else G.inter.use(G); }
     // Monster erscheint
-    if (!B.active) { G.monsterT -= dt; if (G.monsterT <= 0) { const c = K.Col.randomCell((x, z) => Math.hypot(x - P.x, z - P.z) > 24 && K.Col.path(x, z, P.x, P.z).length > 0) || G.L.monsterStart; B.spawn(c.x, c.z, true); B.setState('patrol'); } }
+    if (!B.active && G.follow) { G.follow.t -= dt; if (G.follow.t <= 0) { const f = G.follow; G.follow = null; B.spawn(f.x, f.z, true); B.awareness = 1; B.lastKnownPosition.set(P.x, 0, P.z); B.setState('chase'); B.goTo(P.x, P.z); K.Snd.voice({ x: f.x, y: 1.5, z: f.z }, 'scream', 1); } }
+    else if (!B.active) { G.monsterT -= dt; if (G.monsterT <= 0) { const c = K.Col.randomCell((x, z) => Math.hypot(x - P.x, z - P.z) > 24 && K.Col.path(x, z, P.x, P.z).length > 0) || G.L.monsterStart; B.spawn(c.x, c.z, true); B.setState('patrol'); } }
     B.update(dt);
     K.Doors.update(dt); K.Horror.update(dt, G); K.Puzzle.update(dt, K.time);
     // Schränke/Spinde animieren
@@ -194,10 +195,12 @@
     K.Snd.listener(K.camera); K.Snd.chase = B.state === 'chase' ? 1 : Math.max(0, near - 0.3) * 0.6; K.Snd.musicTick(); K.Snd.ambTick(dt, K.camera.position);
     if (P.exhausted && Math.random() < dt * 1.5) K.Snd.breathe(0.6);
     // Sieg: durch das Kellertor
-    if (G.level === 2 && G.flags.gateOpen && P.z > 45.7) G.nextLevel();
+    if (G.level === 2 && G.flags.gateOpen && P.z > 54.9) G.escape();
+    // Treppen: oben/unten angekommen → anderes Stockwerk
+    if (!P.hidden) { const sa = K.Col.stairAt(P.x, P.z); if (sa && sa.t > 0.82) { const e = G.L.stairs.find((q) => q.ramp === sa.r); if (e) G.changeFloor(e); } }
     K.UI.hud(dt);
   };
-  G.updateMenu = (dt) => { G.menuT += dt; const a = G.menuT * 0.06; K.camera.position.set(32 + Math.sin(a) * 1.5, 1.7, 37.5 + Math.cos(a) * 1); K.camera.rotation.set(-0.05, Math.sin(G.menuT * 0.05) * 0.6, 0, 'YXZ'); K.Doors.update(dt); };
+  G.updateMenu = (dt) => { G.menuT += dt; const a = G.menuT * 0.06; K.camera.position.set(42 + Math.sin(a) * 1.5, 1.7, 55 + Math.cos(a) * 1); K.camera.rotation.set(-0.05, Math.sin(G.menuT * 0.05) * 0.6, 0, 'YXZ'); K.Doors.update(dt); };
   function loop(now) {
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000); last = now; K.time += dt;

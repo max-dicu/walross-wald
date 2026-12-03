@@ -1,5 +1,5 @@
 'use strict';
-// KAGEYAMA – MainMenu + UI: Titel (Spielen, Fortsetzen, Einstellungen, Steuerung, Credits), Schwierigkeit, Pause, Inventar/Dokumente,
+// WALROSS WALD – MainMenu + UI: Titel (Spielen, Fortsetzen, Einstellungen, Steuerung, Credits), Schwierigkeit, Pause, Inventar/Dokumente,
 // Dokument-Ansicht, Zahlenschloss, HUD (Ziele, Ausdauer, Akku, Hinweis), Meldungen, Ebenenkarte, Tod, Sieg, Touch-Steuerung.
 (function () {
   const K = KG, $ = (id) => document.getElementById(id);
@@ -71,7 +71,7 @@
       $('sVolV').textContent = pct(S.vol); $('sMusV').textContent = pct(S.music); $('sSensV').textContent = S.sens.toFixed(2); $('sFovV').textContent = S.fov + '°';
       K.Snd.setVol(S.vol); K.Snd.setMusic(S.music); if (G && G.player) G.player.sens = S.sens; if (K.Light.U) K.Light.U.grain.value = S.grain ? 1 : 0.15;
       if (q !== S.quality) { S.quality = q; K.Light.setQuality(q); }
-      try { localStorage.setItem('kageyama-settings', JSON.stringify(S)); } catch (e) { /* egal */ } };
+      try { localStorage.setItem('walrosswald-settings', JSON.stringify(S)); } catch (e) { /* egal */ } };
     el.querySelectorAll('input,select').forEach((i) => (i.oninput = i.onchange = upd));
   };
 

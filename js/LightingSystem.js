@@ -1,5 +1,5 @@
 'use strict';
-// KAGEYAMA – LightingSystem: Licht-Pool (echte PointLights wandern zu den nächsten leuchtenden Ankern), Flackern, Stromausfall,
+// WALROSS WALD – LightingSystem: Licht-Pool (echte PointLights wandern zu den nächsten leuchtenden Ankern), Flackern, Stromausfall,
 // Mond für Innenhöfe, Nachbearbeitung (Bloom + Grading: Körnung, Vignette, chromatische Aberration, Rot/Verzerrung bei Monsternähe).
 (function () {
   const K = KG, T = K.T;

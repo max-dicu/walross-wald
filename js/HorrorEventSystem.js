@@ -1,5 +1,5 @@
 'use strict';
-// KAGEYAMA – HorrorEventSystem: geskriptete Raum-Ereignisse (erstes Betreten) + zufällige Schrecken mit Abklingzeit:
+// WALROSS WALD – HorrorEventSystem: geskriptete Raum-Ereignisse (erstes Betreten) + zufällige Schrecken mit Abklingzeit:
 // Schatten hinter Shoji, Flackern, Türknallen, Flüstern, Kichern, Klopfen, ferne Schritte, Atem im Nacken, Puppe hinter dir, kurzer Blick auf das Monster.
 (function () {
   const K = KG, T = K.T, M = K.M;

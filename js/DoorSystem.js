@@ -1,5 +1,5 @@
 'use strict';
-// KAGEYAMA – DoorSystem: Shoji/Fusuma (Schiebetüren), Holz-/Metalltüren (Scharnier), Glas, Geheimwand, Gittertor.
+// WALROSS WALD – DoorSystem: Shoji/Fusuma (Schiebetüren), Holz-/Metalltüren (Scharnier), Glas, Geheimwand, Gittertor.
 // Zustände: zu / offen / verschlossen (Schlüssel, Strom, Siegel, Code, Rätsel). Kollision + Sicht über door.blocking / door.k.
 (function () {
   const K = KG, T = K.T;

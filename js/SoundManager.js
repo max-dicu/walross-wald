@@ -1,5 +1,5 @@
 'use strict';
-// KAGEYAMA – SoundManager: alles prozedural mit Web Audio. 3D-Panner (HRTF), Hall, Ambiente, dynamische Verfolgungsmusik.
+// WALROSS WALD – SoundManager: alles prozedural mit Web Audio. 3D-Panner (HRTF), Hall, Ambiente, dynamische Verfolgungsmusik.
 (function () {
   const K = KG;
   const S = { ok: false, vol: 0.85, music: 0.8, chase: 0, ambT: 0 };

@@ -1,5 +1,5 @@
 'use strict';
-// KAGEYAMA – Kern: Renderer, Szene, Kamera, Hilfsfunktionen, prozedurale Texturen, Materialien, Eingabe.
+// WALROSS WALD – Kern: Renderer, Szene, Kamera, Hilfsfunktionen, prozedurale Texturen, Materialien, Eingabe.
 window.KG = window.KG || {};
 (function () {
   const T = THREE, K = KG;

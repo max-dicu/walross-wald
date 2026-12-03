@@ -1,5 +1,5 @@
 'use strict';
-// KAGEYAMA – MonsterAI: Zustandsautomat (IDLE, PATROL, INVESTIGATE, SEARCH, CHASE, ATTACK, RETURN), Sicht (Sichtkegel + Rasterstrahl + Aufmerksamkeit),
+// WALROSS WALD – MonsterAI: Zustandsautomat (IDLE, PATROL, INVESTIGATE, SEARCH, CHASE, ATTACK, RETURN), Sicht (Sichtkegel + Rasterstrahl + Aufmerksamkeit),
 // Gehör (Geräuschereignisse, durch Wände gedämpft), A*-Navigation, Türen öffnen, Wandschränke durchsuchen. Kennt den Spieler NICHT ständig.
 (function () {
   const K = KG, T = K.T;
@@ -22,7 +22,7 @@
       this.noises = []; this.voiceT = 5; this.breathT = 3; this.active = false; this.D = DIFF.normal; this.mode = 'idle'; this.sawHide = null; this.lastSeenT = -99; this.screamT = 0; this.checkT = 0; this.enraged = false; this.t = 0;
     }
     setDifficulty(k) { this.D = DIFF[k] || DIFF.normal; }
-    spawn(x, z, active) { this.x = x; this.z = z; this.path = []; this.state = MonsterState.PATROL; this.awareness = 0; this.active = active !== false; this.monster.visible = this.active; this.monster.position.set(x, 0, z); this.sawHide = null; }
+    spawn(x, z, active) { this.x = x; this.z = z; this.y = undefined; this.path = []; this.state = MonsterState.PATROL; this.awareness = 0; this.active = active !== false; this.monster.visible = this.active; this.monster.position.set(x, 0, z); this.sawHide = null; }
     hear(x, z, r, type) { if (!this.active) return; this.noises.push({ x, z, r, type, t: this.t }); }
     update(deltaTime) {
       const dt = Math.min(deltaTime, 0.05); this.t += dt;
@@ -124,7 +124,7 @@
     doorAhead(tg) { const cx = Math.floor(this.x), cz = Math.floor(this.z), nx = Math.floor(tg.x), nz = Math.floor(tg.z); if (cx === nx && cz === nz) return null; const C = K.Col; const chk = (t, x, z) => { const d = t === 'h' ? C.doorH(x, z) : C.doorV(x, z); return d && d.blocking ? d : null; };
       if (nx === cx) return chk('h', cx, Math.max(cz, nz)); if (nz === cz) return chk('v', Math.max(cx, nx), cz); return chk('h', cx, Math.max(cz, nz)) || chk('v', Math.max(cx, nx), cz); }
     turn(a, b, k) { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * Math.min(1, k); }
-    place() { this.monster.position.set(this.x, 0, this.z); this.monster.rotation.y = this.yaw; }
+    place() { const gy = K.Col.groundAt(this.x, this.z); this.y = (this.y === undefined ? gy : this.y + (gy - this.y) * 0.3); this.monster.position.set(this.x, this.y, this.z); this.monster.rotation.y = this.yaw; }
     updateAnimation(dt) {
       const P = this.player; let mode = 'idle';
       if (this.state === MonsterState.ATTACK) mode = 'attack'; else if (this.screamT > 0) mode = 'scream'; else if (this.speed > 3.2) mode = 'run'; else if (this.speed > 0.3) mode = this.state === MonsterState.SEARCH ? 'search' : 'walk'; else if (this.state === MonsterState.SEARCH || this.state === MonsterState.IDLE) mode = 'search';

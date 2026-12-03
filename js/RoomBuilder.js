@@ -1,5 +1,5 @@
 'use strict';
-// KAGEYAMA – RoomBuilder: Grundriss (1-m-Raster) → zusammengefasste Geometrie (Böden, Wände, Shoji, Fusuma, Decken, Balken, Pfosten),
+// WALROSS WALD – RoomBuilder: Grundriss (1-m-Raster) → zusammengefasste Geometrie (Böden, Wände, Shoji, Fusuma, Decken, Balken, Pfosten),
 // Kanten-Blockierung für Kollision / Sicht / Navigation.
 (function () {
   const K = KG, T = K.T;

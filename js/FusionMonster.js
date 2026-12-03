@@ -1,5 +1,5 @@
 'use strict';
-// KAGEYAMA – DIE FUSION: ein Wesen aus allen Spielwelten.
+// WALROSS WALD – DIE FUSION: ein Wesen aus allen Spielwelten.
 //  Ruslan (5 Nächte):     riesiger bleicher Leib, zerrissene orange Warnweste, Bauhelm im Buckel, Werkzeuggürtel mit Hammer + Maßband
 //  Richards Welt:         Bernhards Bauchmaul, Richards besessenes Gesicht (weiße Augen, rotes Stirnband) in der Brust,
 //                         Ninas Besen in den Unterarm gewachsen, Carolinas schwarzes Haar, Masik als Geisterkatze auf dem Rücken, Pushas Schwanz
