@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>KAGEYAMA – Das Gasthaus am Schattenberg</title>
+<meta name="theme-color" content="#0a0606">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="view"></div>
+
+<div id="hud" class="hidden">
+  <div id="cross"></div>
+  <div id="prompt"></div>
+  <div id="obj"></div>
+  <div id="bars"><div id="stamBar" class="bar"><i id="stam"></i></div><div id="battBar" class="bar bat hidden"><span>🔋</span><i id="batt"></i></div></div>
+  <div id="crouchI">🧎</div>
+  <div id="hotbar"></div>
+  <div id="toasts"></div>
+  <div id="hideVig"></div>
+</div>
+<div id="card"></div>
+<div id="fade"></div>
+
+<div id="title" class="screen hidden">
+  <div class="logo"><span class="kanji">影山旅館</span><h1>KAGEYAMA</h1><p>Das Gasthaus am Schattenberg</p></div>
+  <div class="menu">
+    <button id="bPlay">Spielen</button>
+    <button id="bCont" class="hidden">Fortsetzen<small id="contInfo"></small></button>
+    <button id="bSet">Einstellungen</button>
+    <button id="bCtl">Steuerung</button>
+    <button id="bCred">Credits</button>
+  </div>
+  <p class="hint">Kopfhörer empfohlen · Es hört dich.</p>
+</div>
+
+<div id="confirmNew" class="screen hidden"><div class="box"><h2>Neues Spiel?</h2><p>Dein gespeicherter Fortschritt wird überschrieben.</p><div class="row"><button id="bNewYes">Ja, neu beginnen</button><button id="bNewNo">Abbrechen</button></div></div></div>
+
+<div id="diffSel" class="screen hidden"><div class="box wide"><h2>Schwierigkeit</h2><div id="diffList"></div><button id="bDiffBack" class="ghost">Zurück</button></div></div>
+
+<div id="settings" class="screen hidden"><div class="box"><h2>Einstellungen</h2><div id="setList"></div><button class="back ghost">Zurück</button></div></div>
+
+<div id="controls" class="screen hidden"><div class="box"><h2>Steuerung</h2>
+  <table class="keys">
+    <tr><td><kbd>W A S D</kbd></td><td>Gehen</td></tr><tr><td><kbd>Maus</kbd></td><td>Umsehen</td></tr>
+    <tr><td><kbd>Shift</kbd></td><td>Sprinten (laut!)</td></tr><tr><td><kbd>C</kbd> / <kbd>Strg</kbd></td><td>Ducken (leise)</td></tr>
+    <tr><td><kbd>E</kbd> / <kbd>Klick</kbd></td><td>Benutzen, Türen, Verstecken</td></tr><tr><td><kbd>F</kbd></td><td>Taschenlampe</td></tr>
+    <tr><td><kbd>Tab</kbd></td><td>Inventar &amp; Dokumente</td></tr><tr><td><kbd>Esc</kbd></td><td>Pause</td></tr>
+  </table>
+  <ul class="tips"><li>Das Monster kennt deinen Weg nicht – es <b>hört</b> und <b>sieht</b> dich.</li><li>Rennen, Hebel und knallende Türen locken es an.</li><li>Im Licht (und mit Taschenlampe) siehst du mehr – es aber auch.</li><li>Wandschränke (Oshiire) und Spinde verstecken dich. Hat es dich hineinspringen sehen, hilft das nichts.</li><li>Geschlossene Türen bremsen es kurz.</li></ul>
+  <button class="back ghost">Zurück</button></div></div>
+
+<div id="credits" class="screen hidden"><div class="box"><h2>Credits</h2>
+  <p><b>KAGEYAMA – Das Gasthaus am Schattenberg</b></p>
+  <p>Ein Maxi D Studio Spiel.<br>Idee &amp; Monster: Maxi<br>Code, 3D-Welt, Texturen &amp; Sound (alles prozedural erzeugt): Claude<br>Engine: three.js</p>
+  <p class="dim">Das Monster ist die Fusion aus Ruslan, Richard, Viktor und Daniel – den Schrecken aus den anderen Spielen.</p>
+  <button id="bCredBack" class="ghost">Zurück</button></div></div>
+
+<div id="pause" class="screen hidden"><div class="box"><h2>Pause</h2><div class="menu"><button id="bResume">Weiter</button><button id="bPSet">Einstellungen</button><button id="bPCtl">Steuerung</button><button id="bPMenu">Hauptmenü (speichert)</button></div></div></div>
+
+<div id="inv" class="screen hidden"><div class="box wide"><h2>Inventar</h2><div class="cols"><div><h3>Gegenstände</h3><div id="invList"></div></div><div><h3>Dokumente</h3><div id="docList"></div></div></div><button id="invClose" class="ghost">Schließen [Tab]</button></div></div>
+
+<div id="docView" class="screen hidden"><div class="paper"><h2 id="docTitle"></h2><div id="docImg"></div><div id="docText"></div><button id="docClose" class="ghost">Schließen [E]</button></div></div>
+
+<div id="keypad" class="screen hidden"><div class="box kp"><h2>Zahlenschloss</h2><div id="kpDisp">_ _ _</div><div id="kpKeys"></div><button id="kpClose" class="ghost">Abbrechen</button></div></div>
+
+<div id="dead" class="screen hidden"><div class="box red"><h1>GEFUNDEN</h1><p id="deadInfo"></p><div class="row"><button id="bRetry">Vom Checkpoint</button><button id="bDeadMenu" class="ghost">Hauptmenü</button></div></div></div>
+
+<div id="win" class="screen hidden"><div class="box"><span class="kanji">脱出</span><h1>ENTKOMMEN</h1><p>Hinter dir fällt das Tor ins Schloss. Über dem Schattenberg dämmert es.<br>Aus dem Keller hörst du noch lange das Klatschen nackter Hände auf Stein.</p><p id="winInfo"></p><button id="bWinMenu">Hauptmenü</button></div></div>
+
+<div id="touch" class="hidden">
+  <div id="tStick"><div id="tKnob"></div></div>
+  <button class="tb" id="tUse">✋</button><button class="tb" id="tCrouch">🧎</button><button class="tb" id="tFlash">🔦</button><button class="tb" id="tInv">🎒</button><button class="tb" id="tPause">⏸</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="js/core.js?v=1"></script>
+<script src="js/RoomBuilder.js?v=1"></script>
+<script src="js/CollisionSystem.js?v=1"></script>
+<script src="js/DoorSystem.js?v=1"></script>
+<script src="js/props.js?v=1"></script>
+<script src="js/FusionMonster.js?v=1"></script>
+<script src="js/MonsterAnimation.js?v=1"></script>
+<script src="js/LightingSystem.js?v=1"></script>
+<script src="js/SoundManager.js?v=1"></script>
+<script src="js/PlayerController.js?v=1"></script>
+<script src="js/FlashlightSystem.js?v=1"></script>
+<script src="js/InteractionSystem.js?v=1"></script>
+<script src="js/InventorySystem.js?v=1"></script>
+<script src="js/MonsterAI.js?v=1"></script>
+<script src="js/PuzzleSystem.js?v=1"></script>
+<script src="js/HorrorEventSystem.js?v=1"></script>
+<script src="js/SaveSystem.js?v=1"></script>
+<script src="js/levels.js?v=1"></script>
+<script src="js/MainMenu.js?v=1"></script>
+<script src="js/main.js?v=1"></script>
+<script src="feste.js?v=1"></script><script>try{FESTE.start({menu:'#title'})}catch(e){}</script>
+</body>
+</html>
