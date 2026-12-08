@@ -106,7 +106,7 @@
     $('crouchI').classList.toggle('on', P.isCrouching);
     objT -= dt; if (objT <= 0) { objT = 0.3; const o = K.Levels.objectives(G.level, G); const h = o.map((q) => `<div class="${q.s ? 'sub' : 'main'}${q.d ? ' done' : ''}">${q.d ? '✓ ' : q.s ? '· ' : '◆ '}${q.t}</div>`).join(''); if (h !== lastObj) { lastObj = h; $('obj').innerHTML = h; $('obj').classList.remove('pulse'); void $('obj').offsetWidth; $('obj').classList.add('pulse'); } }
   };
-  UI.dead = () => { $('deadInfo').textContent = 'Tode: ' + G.deaths + ' · Zurück zum letzten Checkpoint.'; UI.show('dead'); $('hud').classList.add('hidden'); };
+  UI.dead = () => { $('deadInfo').textContent = (K.Gore && K.Gore.cause ? K.Gore.cause + ' ' : '') + 'Tode: ' + G.deaths + ' · Zurück zum letzten Checkpoint.'; UI.show('dead'); $('hud').classList.add('hidden'); };
   UI.win = (st) => { $('winInfo').innerHTML = `Schwierigkeit: <b>${st.diff}</b><br>Zeit: <b>${UI.fmt(st.time)}</b><br>Tode: <b>${st.deaths}</b>`; UI.show('win'); $('hud').classList.add('hidden'); };
 
   // ---------- Touch ----------

@@ -83,6 +83,8 @@
   S.phone = (pos) => { if (!S.ok) return; const t = now(), d = out(pos, 0.6); for (let r = 0; r < 3; r++) for (let i = 0; i < 20; i++) tone(d, t + r * 2.4 + i * 0.05, 0.04, i % 2 ? 860 : 1020, 'square', 0.025); };
   S.musicBox = (pos) => { if (!S.ok) return; const t = now(), d = out(pos, 0.8); const mel = [659, 587, 523, 587, 659, 659, 659, 0, 587, 587, 587, 0, 659, 784, 784]; mel.forEach((f, i) => { if (f) tone(d, t + i * 0.32 * (1 + i * 0.03), 0.9, f, 'sine', 0.06); }); };
   S.sting = () => { if (!S.ok) return; const t = now(), d = out(null, 0.8); tone(d, t, 1.6, 55, 'sawtooth', 0.25, 40); [311, 330, 466, 494].forEach((f) => tone(d, t, 1.4, f, 'sawtooth', 0.04, f * 1.06, 0.03)); noise(d, t, 0.8, 3000, 1, 'highpass', 0.12); };
+  S.crunch = (k) => { if (!S.ok) return; k = k || 1; const t = now(), d = out(null, 0.25); tone(d, t, 0.22, 75, 'sine', 0.9 * k, 32); noise(d, t, 0.2, 650, 0.7, 'lowpass', 0.8 * k); noise(d, t, 0.32, 420, 0.6, 'lowpass', 0.55 * k, brownB, 1.6); for (let i = 0; i < 6; i++) noise(d, t + 0.02 + i * 0.028 + Math.random() * 0.015, 0.025, 2600 + Math.random() * 2400, 4, 'bandpass', 0.45 * k); };
+  S.ring = () => { if (!S.ok) return; const t = now(), d = out(null, 0); tone(d, t, 3.2, 3900, 'sine', 0.05, 3750); };
   S.jumpscare = () => { if (!S.ok) return; const t = now(), d = out(null, 0.5); S.voice(null, 'scream', 1.4); noise(d, t, 1.2, 1500, 0.5, 'bandpass', 0.6); tone(d, t, 1.5, 40, 'square', 0.4, 30); };
   S.thunder = () => { if (!S.ok) return; const t = now(), d = out(null, 1); noise(d, t, 3, 200, 0.5, 'lowpass', 0.5, brownB, 0.6); };
 

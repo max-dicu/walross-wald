@@ -23,7 +23,7 @@
 
   // ---------- Spielstart ----------
   G.setup = (diff, seed) => {
-    G.diff = diff; G.seed = seed;
+    G.diff = diff; G.seed = seed; G.blood = {};
     G.need = { ofuda: { leicht: 3, normal: 4, schwer: 5, albtraum: 6 }[diff] || 4, extra: diff === 'leicht' ? 2 : 1, batt: { leicht: 6, normal: 4, schwer: 3, albtraum: 2 }[diff] || 4 };
     const r = K.srng(seed * 7 + 3);
     let pat; do { pat = [0, 1, 2, 3].map(() => r() < 0.5); } while (pat.every((b) => b === pat[0]));
@@ -52,7 +52,7 @@
     opt = opt || {}; G.unload(); G.level = n; G.paused = null;
     if (snap) { G.world = JSON.parse(JSON.stringify(snap.world || {})); G.flags = JSON.parse(JSON.stringify(snap.flags || {})); K.Inv.load(snap.inv || {}, G.docs); K.Flash.has = !!(snap.flash && snap.flash.has); K.Flash.battery = snap.flash ? snap.flash.battery : 1; K.Flash.on = K.Flash.has; }
     K.Light.power = true; K.Light.blackout = 0;
-    const L = K.Levels.build(n, G); G.L = L;
+    const L = K.Levels.build(n, G); G.L = L; if (K.Gore) { K.Gore.clear(); K.Gore.restore(n, L); }
     if (G.world[n]) K.Save.restore(G.world[n], L); else if (snap && !snap.world) K.Save.restore(snap, L);
     G.flags['visited' + n] = 1;
     if (G.flags.power) for (const d of K.Doors.list) if (d.lock === 'power') { d.locked = false; d.lock = null; if (d.lockMesh) { d.lockMesh.visible = false; d.lockMesh2.visible = false; } }
@@ -143,17 +143,15 @@
     const c = K.camera, fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); G.monster.position.set(P.x + fx * 1.25, 0, P.z + fz * 1.25); G.monster.rotation.y = Math.atan2(-fx, -fz); G.monster.visible = true;
     c.position.set(P.x, 1.45, P.z);
     if (!G.dLight) { G.dLight = new T.PointLight(0xff6050, 0, 4, 2); K.scene.add(G.dLight); } G.dLight.position.set(P.x + fx * 0.4, 1.7, P.z + fz * 0.4); G.dLight.intensity = 9;
+    K.Gore.start(G, P);
   };
   G.updateDying = (dt) => {
-    G.dieT += dt; const B = G.brain; B.anim.update(dt, { mode: G.dieT < 0.6 ? 'scream' : 'attack', speed: 0, look: K.camera.position.clone() });
-    const hp = new T.Vector3(); (G.monster.R.head || G.monster).getWorldPosition(hp); K.camera.lookAt(hp.x, hp.y - 0.1, hp.z); K.camera.position.y = 1.45 - Math.min(1, G.dieT) * 0.4;
-    K.camera.rotation.z += Math.sin(G.dieT * 40) * 0.02 * Math.max(0, 1 - G.dieT);
-    K.Light.fx.dark = Math.max(0, (G.dieT - 1.2) * 1.4);
-    if (G.dieT > 2.0) { G.dLight.intensity = 0; G.state = 'dead'; K.Light.fx.dark = 1; K.unlock(); K.Snd.ambient(false); K.Snd.chase = 0; K.UI.dead(); }
+    G.dieT += dt; K.Gore.update(G, dt, G.dieT);
+    if (G.dieT > K.Gore.dur) { G.dLight.intensity = 0; G.state = 'dead'; K.Light.fx.dark = 1; K.unlock(); K.Snd.ambient(false); K.Snd.chase = 0; K.UI.dead(); }
   };
   G.respawn = () => { K.Light.fx.dark = 0; K.Light.fx.near = 0; const s = K.Save.read(); if (!s) { G.toMenu(); return; } s.deaths = G.deaths; G.playTime = Math.max(G.playTime, s.time || 0); G.loadLevel(s.level, s); };
   G.win = () => { G.state = 'won'; K.unlock(); K.Snd.chase = 0; K.Snd.ambient(false); K.Snd.good(); K.Save.clear(); K.UI.fade(false); K.UI.win({ diff: K.DIFF[G.diff].n, time: G.playTime, deaths: G.deaths }); };
-  G.toMenu = () => { if (G.state === 'play' && G.L) G.checkpoint(false); K.unlock(); K.Snd.chase = 0; K.Snd.ambient(false); K.Light.fx.dark = 0; G.menuScene(); };
+  G.toMenu = () => { if (K.Gore) K.Gore.clear(); if (G.state === 'play' && G.L) G.checkpoint(false); K.unlock(); K.Snd.chase = 0; K.Snd.ambient(false); K.Light.fx.dark = 0; G.menuScene(); };
   G.menuScene = () => {
     G.unload(); G.setup('normal', 4242); G.flags = {}; G.world = {}; G.follow = null; G.state = 'menu'; G.paused = null;
     const L = K.Levels.build(0, G); G.L = L; K.Light.power = true; K.Light.setLevel(L, true); G.brain.spawn(20, 23, false); G.monster.visible = false;
